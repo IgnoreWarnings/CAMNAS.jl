@@ -52,8 +52,21 @@ jobs:
         #         USE_GPU: ${{ matrix.gpu }}
 
   docker-build:
+    name: Docker Build - ${{ matrix.name }}
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: CPU
+            runner: ubuntu-latest
+            gpu: false
+
+          - name: GPU
+            runner: [self-hosted, x86_64-linux, gpu]
+            gpu: true
 
     steps:
       - name: Check out repository
@@ -69,13 +82,26 @@ jobs:
       # Save as artifact
       - uses: actions/upload-artifact@v4
         with:
-          name: docker-image
+          name: docker-image-${{ matrix.name }}
           path: image.tar.gz
 
   shared-library-docker:
-    needs: docker-build
-    runs-on: ubuntu-latest
+    name: Shared Library - ${{ matrix.name }}
+    needs: docker-build 
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
+
+    strategy:
+        fail-fast: false
+        matrix:
+          include:
+            - name: CPU
+              runner: ubuntu-latest
+              gpu: false
+
+            - name: GPU
+              runner: [self-hosted, x86_64-linux, gpu]
+              gpu: true
 
     steps:
       - name: Check out repository
@@ -83,7 +109,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: docker-image
+          name: docker-image-${{ matrix.name }}
 
       - run: |
           gunzip -c image.tar.gz | docker load
