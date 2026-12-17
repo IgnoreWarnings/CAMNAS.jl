@@ -32,7 +32,7 @@ jobs:
 
         # GPU tests
         - name: GPU Support
-          runner: [self-hosted, linux, x64, gpu]
+          runner: [self-hosted, x86_64-linux, gpu]
           gpu: true
 
     steps:
