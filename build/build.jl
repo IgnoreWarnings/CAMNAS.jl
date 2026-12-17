@@ -53,7 +53,23 @@ function probe_backend(extension, packages)
             # Test in a fresh Julia process.
             test_code = """
                 using CAMNAS
-                $(join(["using $p" for p in packages], "\n"))
+                using Test
+                using Logging
+
+                logger = Test.TestLogger(min_level=Logging.Error)
+
+                with_logger(logger) do
+                    $(join(["@eval using $p" for p in packages], "\n"))
+                end
+
+                if !isempty(logger.logs)
+                    foreach(log -> @error(
+                        "Backend initialization error",
+                        message=log.message
+                    ), logger.logs)
+
+                    error("Backend $extension logged errors during initialization")
+                end
 
                 @assert Base.get_extension(CAMNAS, :$extension) !== nothing
             """
