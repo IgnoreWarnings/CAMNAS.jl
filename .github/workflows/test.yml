@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   julia-tests:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     continue-on-error: true
     strategy:
@@ -22,6 +23,17 @@ jobs:
       matrix:
         julia-version: ['1.12.1']
         julia-arch: [x64]
+
+        # CPU tests
+        - name: CPU Only
+          runner: ubuntu-latest
+          gpu: false
+          test_group: unit
+
+        # GPU tests
+        - name: GPU Support
+          runner: [self-hosted, linux, x64, gpu]
+          gpu: true
 
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +46,9 @@ jobs:
       - uses: julia-actions/julia-runtest@v1
         # with:
         #   annotate: true
+        #       env:
+        #         TEST_GROUP: ${{ matrix.test_group }}
+        #         USE_GPU: ${{ matrix.gpu }}
 
   docker-build:
     timeout-minutes: 20
