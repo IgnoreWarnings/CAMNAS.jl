@@ -24,7 +24,3 @@ CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 CUDAExt = ["CUDA", "CUSOLVERRF"]
 CUDSSExt = ["CUDA", "CUDSS"]
 MetalExt = "Metal"
-
-[compat]
-CUDA = "6.4.1"
-CUDSS = "0.8.1"
