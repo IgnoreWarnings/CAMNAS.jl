@@ -21,19 +21,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        julia-version: ['1.12.1']
-        julia-arch: [x64]
+        include:
+          - name: CPU Only
+            runner: ubuntu-latest
+            julia-version: '1.12.1'
+            julia-arch: x64
+            gpu: false
+            test_group: unit
 
-        # CPU tests
-        - name: CPU Only
-          runner: ubuntu-latest
-          gpu: false
-          test_group: unit
-
-        # GPU tests
-        - name: GPU Support
-          runner: [self-hosted, x86_64-linux, gpu]
-          gpu: true
+          - name: GPU Support
+            runner: [self-hosted, x86_64-linux, gpu]
+            julia-version: '1.12.1'
+            julia-arch: x64
+            gpu: true
+            test_group: cuda
 
     steps:
       - uses: actions/checkout@v4
